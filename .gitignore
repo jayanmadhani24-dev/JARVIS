@@ -1,0 +1,12 @@
+.env
+node_modules/
+dist/
+memory/
+logs/
+generated_files/
+notes/
+__pycache__/
+*.pyc
+*.pyo
+.window-state.json
+*.tmp

@@ -1,0 +1,27 @@
+{
+  "name": "aria",
+  "version": "1.0.0",
+  "description": "ARIA Personal AI Assistant",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^41.2.1",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.user.aria",
+    "productName": "ARIA",
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

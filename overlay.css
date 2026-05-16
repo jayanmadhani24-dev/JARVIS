@@ -1,0 +1,273 @@
+@property --rim-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  background: transparent;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ── Card ────────────────────────────────────────────────────────────────── */
+
+#card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 14px 16px 18px;
+  margin: 8px;
+  background: rgba(6, 10, 22, 0.92);
+  border-radius: 22px;
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  min-height: 96px;
+}
+
+/* iOS-18 / Apple-Intelligence rotating rim glow */
+#card::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 23px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--rim-angle),
+    #4080FF 0deg,
+    #BF40F2 90deg,
+    #FF3B7C 180deg,
+    #FF8C40 240deg,
+    #00C7B0 300deg,
+    #4080FF 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+          mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  animation: rim-spin 4s linear infinite;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+  filter: blur(0.4px) saturate(1.2);
+  z-index: 0;
+}
+
+#card.state-active::before,
+#card.state-listening::before,
+#card.state-thinking::before,
+#card.state-speaking::before { opacity: 1; }
+
+#card.state-thinking::before { animation-duration: 1.6s; }
+#card.state-speaking::before { animation-duration: 3s; }
+
+@keyframes rim-spin {
+  to { --rim-angle: 360deg; }
+}
+
+/* HUD corner brackets — subtle Jarvis chrome */
+.hud-corner {
+  position: absolute;
+  width: 11px; height: 11px;
+  border-color: rgba(180, 220, 255, 0.55);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.c-tl { top: 6px;    left: 6px;    border-top-width: 1.4px; border-left-width: 1.4px;  border-top-left-radius: 8px; }
+.c-tr { top: 6px;    right: 6px;   border-top-width: 1.4px; border-right-width: 1.4px; border-top-right-radius: 8px; }
+.c-bl { bottom: 6px; left: 6px;    border-bottom-width: 1.4px; border-left-width: 1.4px;  border-bottom-left-radius: 8px; }
+.c-br { bottom: 6px; right: 6px;   border-bottom-width: 1.4px; border-right-width: 1.4px; border-bottom-right-radius: 8px; }
+
+/* ── Metaball Orb ────────────────────────────────────────────────────────── */
+
+#orb {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  -webkit-app-region: no-drag;
+  z-index: 1;
+}
+
+.blobs {
+  position: absolute;
+  inset: 0;
+  filter: url(#goo);
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  top: 18px; left: 18px;
+  will-change: transform;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.b1 { background: radial-gradient(circle, #4080FF 30%, rgba(64,128,255,0) 72%); animation-name: orbit-1; animation-duration: 4.2s; }
+.b2 { background: radial-gradient(circle, #BF40F2 30%, rgba(191,64,242,0) 72%); animation-name: orbit-2; animation-duration: 5.4s; }
+.b3 { background: radial-gradient(circle, #FF3B7C 30%, rgba(255,59,124,0) 72%); animation-name: orbit-3; animation-duration: 6.1s; }
+.b4 { background: radial-gradient(circle, #00C7B0 30%, rgba(0,199,176,0) 72%); animation-name: orbit-4; animation-duration: 4.8s; }
+.b5 { background: radial-gradient(circle, #FFC050 30%, rgba(255,192,80,0) 72%); animation-name: orbit-5; animation-duration: 5.7s; }
+
+@keyframes orbit-1 {
+  0%   { transform: translate(0, 0) scale(0.92); }
+  25%  { transform: translate(-14px, -10px) scale(1.05); }
+  50%  { transform: translate(10px, -14px) scale(1); }
+  75%  { transform: translate(14px, 8px) scale(1.08); }
+  100% { transform: translate(0, 0) scale(0.92); }
+}
+@keyframes orbit-2 {
+  0%   { transform: translate(0, 0) scale(1); }
+  25%  { transform: translate(12px, 8px) scale(0.9); }
+  50%  { transform: translate(-10px, 12px) scale(1.1); }
+  75%  { transform: translate(-13px, -8px) scale(0.95); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes orbit-3 {
+  0%   { transform: translate(0, 0) scale(0.95); }
+  33%  { transform: translate(13px, -12px) scale(1.05); }
+  66%  { transform: translate(-12px, -6px) scale(0.9); }
+  100% { transform: translate(0, 0) scale(0.95); }
+}
+@keyframes orbit-4 {
+  0%   { transform: translate(0, 0) scale(1); }
+  25%  { transform: translate(-12px, 10px) scale(1.1); }
+  50%  { transform: translate(8px, 14px) scale(0.92); }
+  75%  { transform: translate(14px, -8px) scale(1); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes orbit-5 {
+  0%   { transform: translate(0, 0) scale(0.9); }
+  40%  { transform: translate(10px, 12px) scale(1.05); }
+  70%  { transform: translate(-14px, -10px) scale(0.95); }
+  100% { transform: translate(0, 0) scale(0.9); }
+}
+
+/* State-driven animation speed (synced across all blobs) */
+.state-idle .blob       { animation-duration: 7s; }
+.state-active .blob,
+.state-listening .blob  { animation-duration: 3.5s; }
+.state-thinking .blob   { animation-duration: 1.6s; }
+.state-speaking .blob   { animation-duration: 2.6s; }
+
+/* Specular highlight + outer rim on the orb */
+.orb-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    0 0 24px rgba(120, 100, 255, 0.35),
+    inset 0 0 1px rgba(255, 255, 255, 0.5),
+    inset 0 6px 14px rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.orb-core {
+  position: absolute;
+  top: 22%; left: 22%;
+  width: 22%; height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 70%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ── Content ─────────────────────────────────────────────────────────────── */
+
+#content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  z-index: 1;
+}
+
+#status-line {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(180, 220, 255, 0.7);
+  transition: color 0.25s;
+}
+
+.state-speaking  #status-line { color: rgba(255, 140, 200, 0.92); }
+.state-listening #status-line { color: rgba(0,   220, 180, 0.9); }
+.state-active    #status-line { color: rgba(0,   220, 180, 0.9); }
+.state-thinking  #status-line { color: rgba(180, 140, 255, 0.92); }
+
+#reply-line {
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(220, 232, 255, 0.92);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+
+#btn-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+  align-self: flex-start;
+  z-index: 2;
+  -webkit-app-region: no-drag;
+}
+
+#btn-col button {
+  width: 24px; height: 24px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 7px;
+  color: rgba(220, 232, 255, 0.4);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+#btn-col button:hover {
+  background: rgba(120, 140, 255, 0.16);
+  color: rgba(180, 200, 255, 0.95);
+  border-color: rgba(120, 140, 255, 0.32);
+}
+
+/* ── Drag region ─────────────────────────────────────────────────────────── */
+#card { -webkit-app-region: drag; }
+#card * { -webkit-app-region: no-drag; }
+
+/* ── Show / dismiss animations ───────────────────────────────────────────── */
+
+#card.appearing  { animation: slide-up 0.35s cubic-bezier(0.34, 1.48, 0.64, 1) both; }
+#card.dismissing { animation: fade-down 0.3s ease forwards; }
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(18px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0)   scale(1); }
+}
+@keyframes fade-down {
+  to { opacity: 0; transform: translateY(10px) scale(0.97); }
+}

@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(python -c \"import pygame; print\\('pygame', pygame.__version__\\); import edge_tts; print\\('edge_tts ok'\\); import pyautogui; print\\('pyautogui', pyautogui.__version__\\); import pygetwindow; print\\('pygetwindow ok'\\)\")"
+    ]
+  }
+}

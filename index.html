@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JARVIS</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/index.min.js"></script>
+</head>
+<body>
+<div id="app">
+  <div id="bg-grid"></div>
+
+  <!-- File Drop Overlay -->
+  <div id="drop-overlay">
+    <div id="drop-icon">📄</div>
+    <div id="drop-name">File</div>
+    <div id="drop-hint">Release to analyze with JARVIS</div>
+  </div>
+  <div id="toast"></div>
+
+  <!-- Titlebar -->
+  <div id="titlebar">
+    <div id="tl-l">
+      <div id="zen-btn" class="icon-btn" title="Toggle Sidebar (Zen Mode)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </div>
+      <div id="morb"><canvas id="morb-canvas"></canvas></div>
+      <span id="tl-name">JARVIS</span>
+    </div>
+    
+    <div id="tl-m">
+      <button id="model-pill" class="model-pill" type="button">
+        <span class="mp-dot"></span>
+        <span class="mp-name">GPT-4o Mini</span>
+        <svg class="mp-chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4l2.5 2.5L7.5 4"/></svg>
+      </button>
+      <div id="model-menu" class="model-menu" hidden>
+        <div class="mm-group">
+          <div class="mm-label">Anthropic</div>
+          <button class="mm-item" data-model="claude-sonnet-4-6" data-tier="Balanced" data-cost="$3 / $15"><span class="mm-dot vi"></span><span class="mm-name">Claude Sonnet 4.6</span><span class="mm-tier">Balanced</span></button>
+          <button class="mm-item" data-model="claude-opus-4-7" data-tier="Smartest" data-cost="$15 / $75"><span class="mm-dot rd"></span><span class="mm-name">Claude Opus 4.7</span><span class="mm-tier">Smartest</span></button>
+          <button class="mm-item" data-model="claude-haiku-4-5-20251001" data-tier="Fastest" data-cost="$0.25 / $1.25"><span class="mm-dot gr"></span><span class="mm-name">Claude Haiku 4.5</span><span class="mm-tier">Fastest</span></button>
+        </div>
+        <div class="mm-group">
+          <div class="mm-label">OpenAI</div>
+          <button class="mm-item" data-model="gpt-4o" data-tier="Multimodal" data-cost="$2.50 / $10"><span class="mm-dot cy"></span><span class="mm-name">GPT-4o</span><span class="mm-tier">Multimodal</span></button>
+          <button class="mm-item" data-model="gpt-4o-mini" data-tier="Cheap" data-cost="$0.15 / $0.60"><span class="mm-dot gr"></span><span class="mm-name">GPT-4o Mini</span><span class="mm-tier">Cheap</span></button>
+          <button class="mm-item" data-model="o1" data-tier="Reasoning" data-cost="$15 / $60"><span class="mm-dot am"></span><span class="mm-name">o1</span><span class="mm-tier">Reasoning</span></button>
+          <button class="mm-item" data-model="o1-mini" data-tier="Reasoning" data-cost="$1.10 / $4.40"><span class="mm-dot am"></span><span class="mm-name">o1 Mini</span><span class="mm-tier">Reasoning</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tl-r">
+      <button class="wb" id="theme-btn" title="Toggle Theme">
+        <svg id="theme-icon" width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+          <path d="M10.47 7.85A4.5 4.5 0 014.15 1.53a4.5 4.5 0 100 9 4.49 4.49 0 006.32-2.68z"/>
+        </svg>
+      </button>
+      <button class="wb" id="min-btn"><svg width="10" height="2" viewBox="0 0 10 2" fill="currentColor"><rect width="10" height="2" rx="1"/></svg></button>
+      <button class="wb" id="max-btn"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="8" height="8" rx="1.5"/></svg></button>
+      <button class="wb wd" id="close-btn"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <div id="body">
+    <!-- Sidebar -->
+    <div id="sidebar">
+      <div class="nav-btn primary-btn" id="new-chat-btn" data-tip="New chat  Ctrl+N">
+        <svg width="16" height="16" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5H4A1.5 1.5 0 002.5 4v9A1.5 1.5 0 004 14.5h9A1.5 1.5 0 0014.5 13V9M10.5 2l3 3L8 10.5l-2.5.5.5-2.5L10.5 2z"/></svg>
+        <span class="nav-label">New Chat</span>
+      </div>
+      <div class="nav-divider"></div>
+      <div id="sb-nav">
+        <div class="nav-btn on" data-page="chat">
+          <svg width="16" height="16" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M14 2H3a1.5 1.5 0 00-1.5 1.5v8A1.5 1.5 0 003 13h2.5L8 15.5 10.5 13H14a1.5 1.5 0 001.5-1.5v-8A1.5 1.5 0 0014 2z"/></svg>
+          <span class="nav-label">Chat</span>
+        </div>
+        <div class="nav-btn" data-page="dashboard">
+          <svg width="16" height="16" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="2" width="5.5" height="5.5" rx="1.3"/><rect x="9.5" y="2" width="5.5" height="5.5" rx="1.3"/><rect x="2" y="9.5" width="5.5" height="5.5" rx="1.3"/><rect x="9.5" y="9.5" width="5.5" height="5.5" rx="1.3"/></svg>
+          <span class="nav-label">Dashboard</span>
+        </div>
+        <div class="nav-btn nav-expandable" id="history-toggle">
+          <svg width="16" height="16" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 8.5A6 6 0 108.5 2.5M2.5 2.5v6h6"/></svg>
+          <span class="nav-label">History</span>
+          <svg class="nav-chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4l2.5 2.5L7.5 4"/></svg>
+        </div>
+        <div id="sidebar-history" class="sidebar-history"></div>
+      </div>
+      <div class="nav-divider" style="margin-top:auto"></div>
+      <div id="sb-bottom">
+        <div class="nav-btn" data-page="costs">
+          <svg width="16" height="16" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="6.5"/><path d="M8.5 4.5v1m0 6v1M6.5 6.5a2 2 0 013.5 1c0 1.2-1.5 2-2 2.8-.3.5-.5 1-.5 1.2"/></svg>
+          <span class="nav-label">API Usage</span>
+        </div>
+        <div class="nav-btn" data-page="settings">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M12.95 3.05l-1.41 1.41M4.46 11.54l-1.41 1.41"/></svg>
+          <span class="nav-label">Settings</span>
+        </div>
+        <div class="nav-btn" id="mic-nav" data-tip="Listen  Ctrl+J">
+          <svg width="16" height="16" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 8.5a5.5 5.5 0 0011 0M8.5 14v2"/></svg>
+          <span class="nav-label">Listen (Ctrl+J)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main View Area -->
+    <div id="main">
+
+      <!-- CHAT PAGE -->
+      <div class="page on" id="page-chat">
+        <div id="chat-scroll">
+          <div id="welcome">
+            <div id="welcome-bg"></div>
+            <div id="w-orb-wrap" class="state-idle">
+              <svg width="0" height="0" style="position:absolute">
+                <defs>
+                  <filter id="goo-big">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur"/>
+                    <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="goo"/>
+                    <feBlend in="SourceGraphic" in2="goo"/>
+                  </filter>
+                </defs>
+              </svg>
+              <div class="orb-ring orb-r1"></div>
+              <div class="orb-ring orb-r2"></div>
+              <div class="orb-ring orb-r3"></div>
+              <div id="w-orb">
+                <div class="w-blobs">
+                  <div class="w-blob wb1"></div>
+                  <div class="w-blob wb2"></div>
+                  <div class="w-blob wb3"></div>
+                  <div class="w-blob wb4"></div>
+                  <div class="w-blob wb5"></div>
+                </div>
+                <div class="w-orb-rim"></div>
+                <div class="w-orb-core"></div>
+              </div>
+            </div>
+            <div id="greeting">Good evening, Jayan.</div>
+            <div id="greeting-sub">Ask me anything, or press <kbd>Ctrl+J</kbd> to go hands-free.</div>
+            <div id="chip-groups">
+              <div class="chip-group">
+                <div class="chip-group-label">Productivity</div>
+                <div class="chip-row">
+                  <div class="chip" data-q="Give me a morning briefing"><span class="chip-ico">☀️</span>Briefing</div>
+                  <div class="chip" data-q="What's on my clipboard?"><span class="chip-ico">📋</span>Clipboard</div>
+                  <div class="chip" data-q="What have you remembered about me?"><span class="chip-ico">🧠</span>Memory</div>
+                </div>
+              </div>
+              <div class="chip-group">
+                <div class="chip-group-label">Media</div>
+                <div class="chip-row">
+                  <div class="chip" data-q="Play something chill on Spotify"><span class="chip-ico">🎵</span>Music</div>
+                  <div class="chip" data-q="Search the web for latest AI news"><span class="chip-ico">🔍</span>Web search</div>
+                  <div class="chip" data-q="Take a screenshot and describe it"><span class="chip-ico">📸</span>Screenshot</div>
+                </div>
+              </div>
+              <div class="chip-group">
+                <div class="chip-group-label">System</div>
+                <div class="chip-row">
+                  <div class="chip" data-q="What's the weather today?"><span class="chip-ico">🌤</span>Weather</div>
+                  <div class="chip" data-q="What's my API spend today?"><span class="chip-ico">💰</span>Costs</div>
+                  <div class="chip" data-q="Open VS Code"><span class="chip-ico">💻</span>Open app</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="typing">
+            <div class="typing-inner">
+              <div class="av aa">A</div>
+              <div class="msg-role"><span class="role-name">JARVIS</span></div>
+              <div id="tbub"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Bottom Input Area -->
+        <div class="input-container-glass">
+          <div id="waveform">
+            <div class="wbar"></div><div class="wbar"></div><div class="wbar"></div>
+            <div class="wbar"></div><div class="wbar"></div><div class="wbar"></div>
+            <div class="wbar"></div><div class="wbar"></div><div class="wbar"></div>
+            <div class="wbar"></div><div class="wbar"></div>
+          </div>
+          <div id="input-wrap">
+            <div id="attach-bar" hidden></div>
+            <div id="input-box">
+              <button class="ib" id="attach-btn" title="Attach file">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 6.5l-5.5 5.5a3.5 3.5 0 01-5-5l6-6a2 2 0 012.8 2.8L5.3 9.8a.5.5 0 01-.7-.7L9.5 4.2"/></svg>
+              </button>
+              <textarea id="user-input" placeholder="Ask JARVIS anything..." rows="1"></textarea>
+              <button class="ib" id="mic-chat" title="Listen (Ctrl+J)">
+                <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="1" width="4" height="6.5" rx="2"/><path d="M2 6.5a4 4 0 008 0M6 10.5v1"/></svg>
+              </button>
+              <button class="ib" id="stop-btn" title="Stop Speaking">■</button>
+              <button class="ib" id="send-btn" title="Send">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 1.5L1.5 5.5l4.5 2 2 4.5 4.5-10.5z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="file-picker" multiple hidden>
+      </div>
+
+      <!-- DASHBOARD PAGE -->
+      <div class="page" id="page-dashboard">
+        <div class="dash-wrap">
+          <div id="hero-row">
+            <div id="clock-widget" class="glass-card">
+              <div id="clock-main">
+                <div id="clock-time">00:00</div>
+                <div id="clock-meta">
+                  <div id="clock-date">—</div>
+                  <div id="clock-day">—</div>
+                </div>
+              </div>
+              <div id="clock-zones">
+                <div class="cz-row"><span class="cz-flag">🇮🇳</span><span class="cz-label">IST</span><span class="cz-time" id="cz-india">—</span></div>
+                <div class="cz-row"><span class="cz-flag">🇨🇦</span><span class="cz-label">ET</span><span class="cz-time" id="cz-canada">—</span></div>
+              </div>
+            </div>
+            <div id="spend-widget" class="glass-card">
+              <div class="spend-head">
+                <div class="spend-lbl">7-Day Spend</div>
+                <div class="spend-val" id="spend-total">$0.00</div>
+              </div>
+              <svg id="spend-spark" class="spend-spark" viewBox="0 0 200 50" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+          <div>
+            <div class="ds-title">Quick Actions</div>
+            <div id="quick-grid">
+              <div class="qa glass-card" data-q="What's the weather today?"><span class="qa-ico">🌤</span><span class="qa-lbl">Weather</span></div>
+              <div class="qa glass-card" data-q="Play something chill on Spotify"><span class="qa-ico">🎵</span><span class="qa-lbl">Play music</span></div>
+              <div class="qa glass-card" data-q="Take a screenshot and describe it"><span class="qa-ico">📸</span><span class="qa-lbl">Screenshot</span></div>
+              <div class="qa glass-card" data-q="Give me a morning briefing"><span class="qa-ico">☀️</span><span class="qa-lbl">Briefing</span></div>
+              <div class="qa glass-card" data-q="Search the web for latest AI news"><span class="qa-ico">🔍</span><span class="qa-lbl">Web search</span></div>
+              <div class="qa glass-card" data-q="What's on my clipboard?"><span class="qa-ico">📋</span><span class="qa-lbl">Clipboard</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="ds-title">Today's Stats</div>
+            <div id="stat-row">
+              <div class="sc glass-card"><div class="sc-val c-vi" id="d-cost">$0.00</div><div class="sc-lbl">API Spend</div></div>
+              <div class="sc glass-card"><div class="sc-val c-cy" id="d-msgs">0</div><div class="sc-lbl">Messages</div></div>
+              <div class="sc glass-card"><div class="sc-val c-gr" id="d-calls">0</div><div class="sc-lbl">API Calls</div></div>
+            </div>
+          </div>
+          <div>
+            <div class="ds-title">Recent Activity</div>
+            <div id="recent-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONVERSATIONS PAGE -->
+      <div class="page" id="page-conversations">
+        <div class="ph glass-header">
+          <span class="ph-title">History</span>
+          <input class="ph-search glass-input" id="conv-search" type="text" placeholder="Search...">
+          <button class="ph-btn glass-btn" id="conv-clear">Clear All</button>
+        </div>
+        <div class="plist" id="conv-list"></div>
+      </div>
+
+      <!-- COSTS PAGE -->
+      <div class="page" id="page-costs">
+        <div id="costs-scroll">
+          <div class="cost-cards">
+            <div class="cc glass-card"><div class="cc-val gr" id="cc-today">$0.00</div><div class="cc-lbl">Today</div></div>
+            <div class="cc glass-card"><div class="cc-val am" id="cc-month">$0.00</div><div class="cc-lbl">Month</div></div>
+            <div class="cc glass-card"><div class="cc-val vi" id="cc-total">$0.00</div><div class="cc-lbl">All Time</div></div>
+          </div>
+          <div id="cost-breakdown"></div>
+          <div class="cs-title">Recent Calls</div>
+          <div id="cost-list"></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS PAGE -->
+      <div class="page" id="page-settings">
+        <div class="settings-wrap">
+          <div class="settings-header">
+            <div class="settings-page-title">Settings</div>
+            <div class="settings-subtitle">Changes take effect on your next message — no restart needed.</div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Profile</div>
+            <div class="settings-field">
+              <label class="settings-label">Your name</label>
+              <input class="glass-input settings-input" id="sett-name" type="text" placeholder="e.g. Jayan">
+            </div>
+            <div class="settings-field">
+              <label class="settings-label">City</label>
+              <input class="glass-input settings-input" id="sett-city" type="text" placeholder="e.g. Mumbai">
+            </div>
+            <div class="settings-field">
+              <label class="settings-label">College</label>
+              <input class="glass-input settings-input" id="sett-college" type="text" placeholder="e.g. IITB">
+            </div>
+            <div class="settings-field settings-field-row">
+              <div style="flex:1">
+                <label class="settings-label">Year</label>
+                <input class="glass-input settings-input" id="sett-year" type="text" placeholder="e.g. 2nd">
+              </div>
+              <div style="flex:2">
+                <label class="settings-label">Branch</label>
+                <input class="glass-input settings-input" id="sett-branch" type="text" placeholder="e.g. Computer Science">
+              </div>
+            </div>
+            <div class="settings-field">
+              <label class="settings-label">Goals</label>
+              <input class="glass-input settings-input" id="sett-goals" type="text" placeholder="e.g. Get an internship at a top tech company">
+            </div>
+            <div class="settings-field">
+              <label class="settings-label">Interests</label>
+              <input class="glass-input settings-input" id="sett-interests" type="text" placeholder="e.g. AI, music, chess">
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Personality</div>
+            <div class="settings-field">
+              <label class="settings-label">Preset</label>
+              <div class="persona-presets" id="persona-presets">
+                <button class="preset-btn" data-preset="jarvis">Jarvis</button>
+                <button class="preset-btn" data-preset="concise">Concise</button>
+                <button class="preset-btn" data-preset="friendly">Friendly</button>
+                <button class="preset-btn" data-preset="custom">Custom</button>
+              </div>
+            </div>
+            <div class="settings-field">
+              <label class="settings-label">Custom instructions <span class="settings-hint">appended to JARVIS's system prompt</span></label>
+              <textarea class="glass-input settings-input settings-textarea" id="sett-persona" rows="3" placeholder="e.g. Always respond concisely. Prefer bullet points. Use a casual tone."></textarea>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Voice</div>
+            <div class="settings-field">
+              <label class="settings-label">Engine</label>
+              <div class="engine-toggle" id="engine-toggle">
+                <button class="engine-btn active" data-engine="edge">Edge TTS <span class="engine-tag">Free</span></button>
+                <button class="engine-btn" data-engine="elevenlabs">ElevenLabs <span class="engine-tag el">Premium</span></button>
+              </div>
+            </div>
+            <div class="settings-field" id="edge-voice-field">
+              <label class="settings-label">Voice</label>
+              <select class="glass-input settings-input" id="sett-voice">
+                <option value="en-GB-RyanNeural">Ryan — British Male (Jarvis-like)</option>
+                <option value="en-US-ChristopherNeural">Christopher — American Male</option>
+                <option value="en-US-AriaNeural">Aria — American Female</option>
+                <option value="en-US-JennyNeural">Jenny — American Female (warm)</option>
+                <option value="en-GB-SoniaNeural">Sonia — British Female</option>
+                <option value="en-IN-PrabhatNeural">Prabhat — Indian Male</option>
+                <option value="en-IN-NeerjaNeural">Neerja — Indian Female</option>
+                <option value="en-AU-WilliamNeural">William — Australian Male</option>
+              </select>
+            </div>
+            <div class="settings-field" id="el-fields" style="display:none">
+              <label class="settings-label">ElevenLabs API Key</label>
+              <input class="glass-input settings-input" id="sett-el-key" type="password" placeholder="sk_...">
+            </div>
+            <div class="settings-field" id="el-voice-field" style="display:none">
+              <label class="settings-label">Voice ID <span class="settings-hint">from elevenlabs.io/voices</span></label>
+              <input class="glass-input settings-input" id="sett-el-voice" type="text" placeholder="21m00Tcm4TlvDq8ikWAM">
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Behaviour</div>
+            <div class="settings-field settings-field-row" style="align-items:center; gap:16px">
+              <label class="settings-label" style="margin:0">Wake word detection</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="sett-wake" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="settings-field">
+              <label class="settings-label">History limit <span class="settings-hint">messages kept in context (5–100)</span></label>
+              <input class="glass-input settings-input" id="sett-history" type="number" min="5" max="100" placeholder="20" style="width:90px">
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">What I Remember</div>
+            <div id="memory-facts-list" class="memory-facts-list">
+              <div class="memory-empty">No facts stored yet. Ask JARVIS to remember something.</div>
+            </div>
+          </div>
+
+          <div class="settings-footer">
+            <button class="settings-save-btn" id="sett-save">Save Settings</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- #main -->
+  </div><!-- #body -->
+
+  <!-- Status bar -->
+  <div id="statusbar">
+    <div id="st-left">
+      <div id="st-dot"></div>
+      <span id="st-txt">Waiting for wake word…</span>
+    </div>
+    <div id="st-right">
+      <span id="st-tokens" class="st-meta" title="Last response tokens" hidden></span>
+      <span id="st-divider" class="st-divider" hidden></span>
+      <button id="st-model" class="st-model-pill" type="button" title="Switch model">
+        <span class="st-model-dot"></span>
+        <span class="st-model-name">Sonnet 4.6</span>
+      </button>
+      <span class="st-divider"></span>
+      <span id="cost-badge" class="st-cost">$0.0000</span>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script src="renderer.js"></script>
+</body>
+</html>
